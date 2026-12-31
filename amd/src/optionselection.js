@@ -33,6 +33,9 @@
             let sfd2 = document.getElementById('socialflow_typeselectblock');
             let sfd3 = document.getElementById('socialflow_itemnumselectblock');
             let sfd4 = document.getElementById('socialflow_helpblock');
+            if (!sftogg0) {
+                return;
+            }
             sftogg0.addEventListener('click', () => {
                 if (getComputedStyle(sfd0).display !== 'none') {
                     sfd0.style.display = 'none';

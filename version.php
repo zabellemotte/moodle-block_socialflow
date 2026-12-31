@@ -24,9 +24,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2025122601;         // The current plugin version (Date: YYYYMMDDXX).
-$plugin->requires  = 2020061507;         // Requires this Moodle version.
+$plugin->version   = 2026122900;         // The current plugin version (Date: YYYYMMDDXX)
+$plugin->requires  = 2024042200;         // Moodle 4.4.
+$plugin->supported = [404, 503];         // Moodle 4.4 to 5.3.
 $plugin->component = 'block_socialflow'; // Full name of the plugin (used for diagnostics).
-$plugin->maturity = MATURITY_RC;
-$plugin->release = '1.0.9 (RC)';
-$plugin->dependencies = ['logstore_socialflow' => 2022081800];
+$plugin->maturity = MATURITY_STABLE;
+$plugin->release = '1.6';
+$plugin->dependencies = ['logstore_socialflow' => 2026122900];

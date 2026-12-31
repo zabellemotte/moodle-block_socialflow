@@ -107,7 +107,7 @@ class block_socialflow extends block_base {
 
         // Get list of choosen type.
         $currenttype = optional_param('socialflow_typechoice', null, PARAM_ALPHA);
-        if ($currenttype !== null) {
+        if ($currenttype !== null && confirm_sesskey()) {
             set_user_preference('socialflow_typechoice', $currenttype);
         } else {
             $currenttype = get_user_preferences('socialflow_typechoice', 'both');
@@ -115,7 +115,7 @@ class block_socialflow extends block_base {
 
         // Get items number choice.
         $currentitemnum = optional_param('socialflow_itemnumchoice', null, PARAM_INT);
-        if ($currentitemnum !== null) {
+        if ($currentitemnum !== null && confirm_sesskey()) {
             set_user_preference('socialflow_itemnumchoice', $currentitemnum);
         } else {
             $currentitemnum = get_user_preferences('socialflow_itemnumchoice', 10);
@@ -195,7 +195,7 @@ class block_socialflow extends block_base {
             null,
             PARAM_INT
         );
-        if ($currentcourses !== null) {
+        if ($currentcourses !== null && confirm_sesskey()) {
             // Store as comma-separated string.
             $coursestr = implode(',', $currentcourses);
             set_user_preference('socialflow_courseschoice', $coursestr);
@@ -239,6 +239,11 @@ class block_socialflow extends block_base {
             // Fallback: use all courses.
             $currentcourses = $allcourses;
             $coursestr = implode(',', $currentcourses);
+        }
+        // security verification
+        $currentcourses = array_values(array_intersect($currentcourses, $allcourses));
+        if (empty($currentcourses)) {
+            $currentcourses = $allcourses;
         }
 
         /***********************************************************
@@ -452,7 +457,7 @@ class block_socialflow extends block_base {
         $caseparams = [];
         foreach ($currentcourses as $i => $id) {
             $caseparam = "nbpa$i";
-            $casewhens[] = "WHEN ei.courseid = :courseid$i THEN ei.nbhits / :$caseparam";
+            $casewhens[] = "WHEN ei.courseid = :courseid$i THEN ei.nbhits * 1.0 / :$caseparam";
             $caseparams["courseid$i"] = $id;
             $caseparams[$caseparam] = $coursenbpa[$id];
         }
@@ -512,6 +517,10 @@ class block_socialflow extends block_base {
                 $limit = (int)$currentitemnum; // Cast to integer to avoid injection.
                 $sql .= " ORDER BY freq DESC LIMIT $limit";
                 break;
+            case 'auroramysql':
+                $limit = (int)$currentitemnum; // Cast to integer to avoid injection.
+                $sql .= " ORDER BY freq DESC LIMIT $limit";
+                break;
             case 'sqlite':
                  $limit = (int)$currentitemnum; // Cast to integer to avoid injection.
                 $sql .= " ORDER BY freq DESC LIMIT $limit";
@@ -532,7 +541,7 @@ class block_socialflow extends block_base {
                 $caseparamsoci = [];
                 foreach ($currentcourses as $i => $id) {
                     $caseparam = "nbpa$i";
-                    $casewhensoci[] = "WHEN ei.courseid = :courseid$i THEN ei.nbhits / :$caseparam";
+                    $casewhensoci[] = "WHEN ei.courseid = :courseid$i THEN ei.nbhits * 1.0 / :$caseparam";
                     $caseparamsoci["courseid$i"] = $id;
                     $caseparamsoci[$caseparam] = $coursenbpa[$id];
                 }
@@ -600,7 +609,26 @@ class block_socialflow extends block_base {
             $this->content->text .= "<div class='socialflow_error'> " . get_string('nodata', 'block_socialflow') . '<div>';
         } else {
             $this->content->text .= "<div id='socialflowdata'> <table id='socialflow_table' class='generaltable'>";
+            $headers = [
+                get_string('course'),
+                '', // Icon column.
+                get_string('activity'),
+                get_string('name'),
+                get_string('action'),
+                get_string('headerpopularity', 'block_socialflow'),
+                get_string('status'),
+            ];
+            $this->content->text .= '<thead><tr>';
+            foreach ($headers as $header) {
+                $tag = ($header === '') ? 'td' : 'th';
+                $this->content->text .= "<$tag>" . $header . "</$tag>";
+            }
+            $this->content->text .= '</tr></thead><tbody>';
             foreach ($result as $row) {
+                $closingdate = null;
+                $closingdatet = null;
+                $latedate = null;
+                $latedatet = null;
                 $hitid = $row->hitid;
                 $contextid = $row->contextid;
                 $eventid = $row->eventid;
@@ -774,16 +802,16 @@ class block_socialflow extends block_base {
                     $done = '<span class="socialflow_restricted">' . get_string('restricted', 'block_socialflow') . '</span>';
                 }
                 if ($available == 1) {
-                    $this->content->text .= "<tr><td>$shortname</td><td>$moduleicon</td><td>$modulenameinlang</td>
+                    $this->content->text .= "<tr><td>$shortname</td><td>$moduleicon </td><td> $modulenameinlang</td>
                     <td><a href='" . $moduleurl . "'>$title</a></td><td>$actiontypelang </td> <td>$freqp%<td> $done </td></tr>";
                 } else {
                     // It is impossible to exclude restricted activities or ressources from social flow.
                     // So, they are show in gray with unactive link, this is explained in socialflow help tab.
-                    $this->content->text .= "<tr class='no_access'><td>$shortname</td><td>$moduleicon</td><td>$modulenameinlang</td>
+                    $this->content->text .= "<tr class='no_access'><td>$shortname</td><td>$moduleicon </td><td> $modulenameinlang</td>
                     <td>$title</td><td>$actiontypelang</td><td>$freqp%<td> $done </td></tr>";
                 }
             }
-            $this->content->text .= "</table></div>";
+            $this->content->text .= "</tbody></table></div>";
         }
         // Indicate when social flow informations will be updated based on the crontask configuration.
         $sql8 = "SELECT nextruntime FROM {task_scheduled} WHERE component LIKE 'logstore_socialflow' AND classname LIKE '%hits%' ";

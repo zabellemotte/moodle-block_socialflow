@@ -66,3 +66,39 @@
 .block_socialflow #socialflow_table tr.no_access td {
     color: #868686;
 }
+
+.block_socialflow #socialflow_table thead th,
+.block_socialflow #socialflow_table thead td {
+    background-color: var(--bs-light, #f8f9fa);
+    border-bottom: 2px solid var(--bs-primary, #0f6cbf);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    vertical-align: bottom;
+    white-space: nowrap;
+}
+
+.block_socialflow #socialflow_table th:nth-child(2),
+.block_socialflow #socialflow_table td:nth-child(2) {
+    width: 1%;
+    white-space: nowrap;
+    padding-right: 0;
+}
+
+.block_socialflow #socialflow_table img.activityicon {
+    width: 48px;
+    height: 48px;
+    max-width: none;
+}
+
+.block_socialflow #socialflow_table th,
+.block_socialflow #socialflow_table td {
+    vertical-align: middle;
+}
+
+.block_socialflow #socialflow_table th:nth-child(2),
+.block_socialflow #socialflow_table td:nth-child(2),
+.block_socialflow #socialflow_table th:nth-child(6),
+.block_socialflow #socialflow_table td:nth-child(6) {
+    text-align: center;
+}

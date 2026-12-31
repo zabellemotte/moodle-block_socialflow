@@ -30,12 +30,11 @@ The Social Flow view is based on two plugins:
 # Installation
 
 ## Requirements
-- Moodle: Version 4.4 or higher (currently testing with 4.4, 4.5, 5.0, 5.1 and 5.2)
+- Moodle: Version 4.4 or higher (currently testing with 4.4, 4.5, 5.0, 5.1, 5.2 and 5.3)
 - Database: MySQL/MariaDB or Postgres (other database types are implemented but have not been tested)
 
 ## Download
 First, download and install the [last official version of plugin logstore_socialflow](https://moodle.org/plugins/logstore_socialflow). 
-
 Afterwards, install the [last official version of plugin block_socialflow](https://moodle.org/plugins/block_socialflow).
 
 ## Cutomize the logged events (optional)
@@ -127,7 +126,8 @@ Table: `logstore_socialflow_log`
 In addition, there are helper tables, that do not store data-privacy related data and only exist to speed up queries or to minimize storage requirements.
 
 This plugin was developed with data privacy in mind.
-It proceeds a new data treatement that is clearly described in the help tab of the block plugin to ensure efficient user information (see illustration above).
+It proceeds a new data treatement that is clearly described in the help tab of the block plugin to ensure efficient user information.
+![Social flow help](img/SocialflowBlockV1help.png)
 This new treatement should be described in the data privacy statement.
 
 # Reference
